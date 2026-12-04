@@ -30,7 +30,7 @@ cp .env.example .env
 #   FILE_ENCRYPTION_KEY:  node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 #   SESSION_SECRET:       node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
 
-docker compose up -d          # starts Postgres on :5432
+docker compose up -d          # starts Postgres on :5433
 npx drizzle-kit migrate       # creates the tables (reads .env)
 npm run dev                   # http://localhost:3000
 ```
