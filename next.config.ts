@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every page here is per-user and dynamic, so Cache Components is left off.
+  experimental: {
+    serverActions: { bodySizeLimit: "26mb" }, // report uploads up to 25 MB
+  },
   turbopack: {
     rules: {
       "*.css": {
