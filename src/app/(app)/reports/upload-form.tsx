@@ -8,13 +8,13 @@ export function UploadForm() {
   return (
     <form action={action} className="card grid grid-cols-2 gap-4">
       <div className="col-span-2">
-        <label className="label" htmlFor="file">Report file (PDF, scan, photo, CSV, Word, Excel)</label>
+        <label className="label" htmlFor="file">Report file (PDF, scan or photo as JPEG/PNG, CSV, Word, Excel; up to 20 MB)</label>
         <input
           id="file"
           name="file"
           type="file"
           required
-          accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.txt,.csv,.json,.xml,.docx,.xlsx"
+          accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.txt,.csv,.json,.xml,.docx,.xlsx"
           className="text-sm"
         />
       </div>

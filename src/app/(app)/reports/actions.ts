@@ -11,11 +11,12 @@ import { audit } from "@/lib/audit";
 
 export type UploadState = { error?: string } | undefined;
 
-const MAX_BYTES = 25 * 1024 * 1024;
-// Anything Claude can read directly, plus text-like exports. Other formats get converted in the extraction step.
+const MAX_BYTES = 20 * 1024 * 1024; // keeps the base64 request under the API's 32 MB cap
+// PDFs and images go to Claude as-is; Word, Excel and text exports are converted to text first.
+// iPhone HEIC photos: export as JPEG for now.
 const ACCEPTED = [
   "application/pdf",
-  "image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif",
+  "image/jpeg", "image/png", "image/webp", "image/gif",
   "text/plain", "text/csv", "application/json", "application/xml", "text/xml",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -25,7 +26,7 @@ export async function uploadReport(_: UploadState, form: FormData): Promise<Uplo
   const userId = await requireUserId();
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file to upload." };
-  if (file.size > MAX_BYTES) return { error: "Files up to 25 MB are supported." };
+  if (file.size > MAX_BYTES) return { error: "Files up to 20 MB are supported." };
   if (!ACCEPTED.includes(file.type)) return { error: `This file type (${file.type || "unknown"}) isn't supported yet.` };
 
   const { fileKey, sha256 } = await saveFile(Buffer.from(await file.arrayBuffer()));
@@ -66,4 +67,21 @@ export async function deleteReport(id: string) {
   await audit(userId, "report.delete", id);
   revalidatePath("/reports");
   redirect("/reports");
+}
+
+/** Creates an empty report for typing values in by hand. */
+export async function createManualReport(form: FormData) {
+  const userId = await requireUserId();
+  const [r] = await db
+    .insert(reports)
+    .values({
+      userId,
+      title: String(form.get("title") || "") || "Manual entry",
+      collectedOn: String(form.get("collectedOn") || "") || null,
+      status: "review",
+      extractionRaw: { results: [] },
+    })
+    .returning({ id: reports.id });
+  await audit(userId, "report.manual", r.id);
+  redirect(`/reports/${r.id}`);
 }

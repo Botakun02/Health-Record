@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { requireUserId } from "@/lib/auth";
 import { UploadForm } from "./upload-form";
+import { createManualReport } from "./actions";
 
 const STATUS_LABEL: Record<string, string> = {
   uploaded: "Waiting to be read",
@@ -26,6 +27,14 @@ export default async function ReportsPage() {
       <div>
         <h1 className="mb-4 text-2xl font-semibold">Reports</h1>
         <UploadForm />
+        <form action={createManualReport} className="mt-3 flex items-end gap-3 text-sm">
+          <div>
+            <label className="label" htmlFor="m-title">No file? Type values in</label>
+            <input id="m-title" name="title" placeholder="e.g. Home BP readings" className="input" />
+          </div>
+          <input name="collectedOn" type="date" aria-label="Date" className="input w-44" />
+          <button className="btn">Enter manually</button>
+        </form>
       </div>
       <table className="w-full text-sm">
         <thead className="text-left text-zinc-500">
