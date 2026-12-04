@@ -42,3 +42,24 @@ body {
     @apply mb-1 block text-xs font-medium text-zinc-500;
   }
 }
+
+/* Chart tokens (dataviz reference palette) */
+.viz-root {
+  --surface-1: #ffffff;
+  --text-secondary: #666666;
+  --series-1: #257de0;
+  --critical: #dc3c3d;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --band: #ebf5ef; /* reference range, recessive */
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    --surface-1: #0a0a0a;
+    --text-secondary: #9c9c9c;
+    --series-1: #338ced;
+    --grid: #303030;
+    --axis: #474747;
+    --band: #18261e;
+  }
+}
