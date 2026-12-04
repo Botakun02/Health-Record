@@ -20,18 +20,18 @@ A personal dashboard for your health details and medical reports. Upload lab rep
 
 ## Setup
 
-Requirements: Node 22+, and Postgres 16+ (or Docker).
+Requirements: Node 22+, Git, and Postgres 16+ (or Docker). Run the commands in a terminal (PowerShell on Windows), not inside `node`.
 
 ```bash
 npm install
 cp .env.example .env
-# Fill in .env:
-#   FILE_ENCRYPTION_KEY=$(openssl rand -base64 32)
-#   SESSION_SECRET=$(openssl rand -base64 48)
+# Fill in .env (these commands work on Windows, macOS and Linux):
+#   FILE_ENCRYPTION_KEY:  node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+#   SESSION_SECRET:       node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
 #   ANTHROPIC_API_KEY=sk-ant-...   (from https://platform.claude.com)
 
 docker compose up -d          # starts Postgres on :5432
-npx drizzle-kit migrate       # creates the tables (needs DATABASE_URL in your shell: `set -a; . ./.env; set +a`)
+npx drizzle-kit migrate       # creates the tables (reads .env)
 npm run dev                   # http://localhost:3000
 ```
 
