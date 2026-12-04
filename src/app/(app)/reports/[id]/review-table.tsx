@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ExtractedResult } from "@/lib/extract";
+import type { ExtractedResult } from "@/lib/extract-types";
 import { confirmResults } from "./actions";
 
 const EMPTY: ExtractedResult = {

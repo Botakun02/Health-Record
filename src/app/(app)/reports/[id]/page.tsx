@@ -3,7 +3,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { profiles, reports, results } from "@/db/schema";
 import { requireUserId } from "@/lib/auth";
-import type { Extraction } from "@/lib/extract";
+import type { Extraction } from "@/lib/extract-types";
+import { EXTRACTOR } from "@/lib/extract";
 import { deleteReport } from "../actions";
 import { reopenReview } from "./actions";
 import { ExtractButton } from "./extract-button";
@@ -67,7 +68,10 @@ export default async function ReportPage({ params }: PageProps<"/reports/[id]">)
         <div className="space-y-2">
           {r.status === "failed" && <p className="text-sm text-red-600">Couldn&apos;t read this report: {r.error}</p>}
           <p className="text-sm text-zinc-500">
-            Reading sends this file to the Anthropic API to pull out the values. You review everything before it&apos;s saved.
+            {EXTRACTOR === "claude"
+              ? "Reading sends this file to the Anthropic API to pull out the values."
+              : "The values are read on this computer. Nothing is sent anywhere."}{" "}
+            You review everything before it&apos;s saved.
           </p>
           <ExtractButton id={r.id} retry={r.status !== "uploaded"} />
         </div>

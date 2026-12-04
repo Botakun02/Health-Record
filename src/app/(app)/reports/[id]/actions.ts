@@ -9,7 +9,7 @@ import { reports, results } from "@/db/schema";
 import { requireUserId } from "@/lib/auth";
 import { loadFile } from "@/lib/storage";
 import { audit } from "@/lib/audit";
-import { computeFlag, extractReport, ExtractedResult, type Extraction } from "@/lib/extract";
+import { computeFlag, EXTRACTOR, extractReport, ExtractedResult, type Extraction } from "@/lib/extract";
 
 async function ownReport(userId: string, id: string) {
   const r = await db.query.reports.findFirst({ where: and(eq(reports.id, id), eq(reports.userId, userId)) });
@@ -17,15 +17,17 @@ async function ownReport(userId: string, id: string) {
   return r;
 }
 
-/** Sends the stored file to Claude and saves the proposed values for review. */
+/** Reads values from the stored file and saves them for review. */
 export async function runExtraction(id: string): Promise<{ error?: string }> {
   const userId = await requireUserId();
   const r = await ownReport(userId, id);
   if (!r.fileKey || !r.mimeType) return { error: "This report has no file to read." };
-  if (!process.env.ANTHROPIC_API_KEY) return { error: "Set ANTHROPIC_API_KEY in .env to read reports." };
+  if (EXTRACTOR === "claude" && !process.env.ANTHROPIC_API_KEY) {
+    return { error: "EXTRACTOR=claude needs ANTHROPIC_API_KEY in .env." };
+  }
 
   await db.update(reports).set({ status: "extracting", error: null }).where(eq(reports.id, id));
-  await audit(userId, "report.extract", id); // the file is sent to the Anthropic API here
+  await audit(userId, `report.extract.${EXTRACTOR}`, id); // with "claude", the file is sent to the Anthropic API
   try {
     const x = await extractReport({ data: await loadFile(r.fileKey), mimeType: r.mimeType });
     await db

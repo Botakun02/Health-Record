@@ -13,7 +13,7 @@ export function ExtractButton({ id, retry }: { id: string; retry?: boolean }) {
         disabled={pending}
         onClick={() => start(async () => setError((await runExtraction(id)).error))}
       >
-        {pending ? "Reading report… (up to a minute)" : retry ? "Try reading again" : "Read values from report"}
+        {pending ? "Reading report… (scans can take a minute)" : retry ? "Try reading again" : "Read values from report"}
       </button>
       {error && <span className="text-sm text-red-600">{error}</span>}
     </div>
